@@ -65,6 +65,7 @@ interface NetworkModule {
 			settings: AppSettings,
 			proxyProvider: ProxyProvider,
 			bypassTunnelFactory: BypassTunnelFactory,
+			cronetInterceptor: CronetInterceptor,
 		): OkHttpClient =
 			OkHttpClient
 				.Builder()
@@ -85,6 +86,7 @@ interface NetworkModule {
 					}
 					cache(cache)
 					addInterceptor(GZipInterceptor())
+					addInterceptor(cronetInterceptor)
 					addInterceptor(CloudFlareInterceptor())
 					addInterceptor(RateLimitInterceptor())
 					if (BuildConfig.DEBUG) {

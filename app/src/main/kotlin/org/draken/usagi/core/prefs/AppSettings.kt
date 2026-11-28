@@ -563,6 +563,20 @@ class AppSettings
 			get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || prefs.getBoolean(KEY_SSL_BYPASS, false)
 			set(value) = prefs.edit { putBoolean(KEY_SSL_BYPASS, value) }
 
+		/**
+		 * Daftar domain yang request-nya akan di-route lewat Cronet (Chrome network stack)
+		 * untuk menghindari deteksi bot Cloudflare. Default: domain Voratoon.
+		 * Format: dipisah koma, contoh: "voratoon.com,voratoon.id,voratoon.co"
+		 */
+		var cronetDomains: Set<String>
+			get() = prefs.getString(KEY_CRONET_DOMAINS, null)
+				?.split(',')
+				?.map { it.trim().lowercase() }
+				?.filter { it.isNotEmpty() }
+				?.toSet()
+				?: setOf("voratoon.com", "voratoon.id", "voratoon.co")
+			set(value) = prefs.edit { putString(KEY_CRONET_DOMAINS, value.joinToString(",")) }
+
 		val proxyType: Proxy.Type
 			get() {
 				val raw = prefs.getString(KEY_PROXY_TYPE, null) ?: return Proxy.Type.DIRECT
@@ -972,6 +986,7 @@ class AppSettings
 			const val KEY_UPDATES_REMIND = "updates_remind"
 			const val KEY_TIPS_CLOSED = "tips_closed"
 			const val KEY_SSL_BYPASS = "ssl_bypass"
+			const val KEY_CRONET_DOMAINS = "cronet_domains"
 			const val KEY_READER_AUTOSCROLL_SPEED = "as_speed"
 			const val KEY_READER_AUTOSCROLL_FAB = "as_fab"
 			const val KEY_READER_AUTOSCROLL_HOLD = "as_hold"
