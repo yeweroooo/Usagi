@@ -19,6 +19,7 @@ import okhttp3.internal.platform.PlatformRegistry
 import org.draken.usagi.BuildConfig
 import org.draken.usagi.core.db.MangaDatabase
 import org.draken.usagi.core.model.PluginKeyResolver
+import org.draken.usagi.core.network.CronetInterceptor
 import org.draken.usagi.core.os.AppValidator
 import org.draken.usagi.core.parser.MangaDynamicRepository
 import org.draken.usagi.core.prefs.AppSettings
@@ -57,6 +58,9 @@ open class BaseApp :
 
 	@Inject
 	lateinit var workScheduleManager: WorkScheduleManager
+
+	@Inject
+	lateinit var cronetInterceptor: CronetInterceptor
 
 	@Inject
 	lateinit var savedFiltersRepository: SavedFiltersRepository
@@ -111,6 +115,8 @@ open class BaseApp :
 				}
 			}
 			workScheduleManager.init()
+			// Warm up CronetEngine di background supaya request pertama tidak ter-block (H4)
+			runCatching { cronetInterceptor.warmUp() }
 		}
 	}
 
