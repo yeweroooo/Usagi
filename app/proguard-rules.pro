@@ -11,6 +11,7 @@
 }
 
 -dontwarn okhttp3.internal.platform.**
+-dontwarn org.chromium.net.**
 -dontwarn org.draken.wolfssl.**
 -keep class org.draken.wolfssl.** { *; }
 -dontwarn org.openjsse.**

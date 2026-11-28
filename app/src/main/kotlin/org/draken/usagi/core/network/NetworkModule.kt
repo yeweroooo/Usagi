@@ -86,12 +86,13 @@ interface NetworkModule {
 					}
 					cache(cache)
 					addInterceptor(GZipInterceptor())
-					addInterceptor(cronetInterceptor)
 					addInterceptor(CloudFlareInterceptor())
 					addInterceptor(RateLimitInterceptor())
 					if (BuildConfig.DEBUG) {
 						addInterceptor(CurlLoggingInterceptor())
 					}
+					// Cronet terakhir supaya CF detection (CloudFlareInterceptor) tetap jalan dulu
+					addInterceptor(cronetInterceptor)
 				}.build()
 
 		@Provides

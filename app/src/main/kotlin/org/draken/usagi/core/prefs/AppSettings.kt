@@ -568,13 +568,23 @@ class AppSettings
 		 * untuk menghindari deteksi bot Cloudflare. Default: domain Voratoon.
 		 * Format: dipisah koma, contoh: "voratoon.com,voratoon.id,voratoon.co"
 		 */
+		private var cronetDomainsRaw: String? = null
+		private var cronetDomainsCache: Set<String> = emptySet()
+
 		var cronetDomains: Set<String>
-			get() = prefs.getString(KEY_CRONET_DOMAINS, null)
-				?.split(',')
-				?.map { it.trim().lowercase() }
-				?.filter { it.isNotEmpty() }
-				?.toSet()
-				?: setOf("voratoon.com", "voratoon.id", "voratoon.co")
+			get() {
+				val raw = prefs.getString(KEY_CRONET_DOMAINS, null)
+				if (raw != cronetDomainsRaw) {
+					cronetDomainsRaw = raw
+					cronetDomainsCache = raw
+						?.split(',')
+						?.map { it.trim().lowercase() }
+						?.filter { it.isNotEmpty() }
+						?.toSet()
+						?: setOf("voratoon.com", "voratoon.id", "voratoon.co")
+				}
+				return cronetDomainsCache
+			}
 			set(value) = prefs.edit { putString(KEY_CRONET_DOMAINS, value.joinToString(",")) }
 
 		val proxyType: Proxy.Type
