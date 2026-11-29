@@ -65,7 +65,6 @@ interface NetworkModule {
 			settings: AppSettings,
 			proxyProvider: ProxyProvider,
 			bypassTunnelFactory: BypassTunnelFactory,
-			cronetInterceptor: CronetInterceptor,
 		): OkHttpClient =
 			OkHttpClient
 				.Builder()
@@ -91,8 +90,6 @@ interface NetworkModule {
 					if (BuildConfig.DEBUG) {
 						addInterceptor(CurlLoggingInterceptor())
 					}
-					// Cronet terakhir supaya CF detection (CloudFlareInterceptor) tetap jalan dulu
-					addInterceptor(cronetInterceptor)
 				}.build()
 
 		@Provides
@@ -101,12 +98,16 @@ interface NetworkModule {
 		fun provideMangaHttpClient(
 			@BaseHttpClient baseClient: OkHttpClient,
 			commonHeadersInterceptor: CommonHeadersInterceptor,
+			cronetInterceptor: CronetInterceptor,
 		): OkHttpClient =
 			baseClient
 				.newBuilder()
 				.apply {
 					addNetworkInterceptor(CacheLimitInterceptor())
 					addInterceptor(commonHeadersInterceptor)
+					// Cronet harus setelah CommonHeaders supaya source headers (UA, Referer, dll)
+					// sudah ditambahkan sebelum request di-route ke Cronet
+					addInterceptor(cronetInterceptor)
 				}.build()
 	}
 }
